@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gabriela y Rodrigo//Invitacion//ES
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:boda-gabriela-rodrigo-20270313@invitacion-online.github.io
+DTSTAMP:20261216T000000Z
+DTSTART:20270314T000000Z
+DTEND:20270314T080000Z
+SUMMARY:Casamiento de Gabriela & Rodrigo
+LOCATION:Salón CAE - Club Atlético Empalme\, Sargento Cabral 350\, Empalme Villa Constitución
+DESCRIPTION:Ceremonia 21:00 · Recepción 21:30 · Cena 22:00 · Fiesta 23:00.\nInvitación: https://invitacion-online.github.io/boda-gabriela-rodrigo/
+URL:https://invitacion-online.github.io/boda-gabriela-rodrigo/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Mañana es el casamiento de Gabriela & Rodrigo
+END:VALARM
+END:VEVENT
+END:VCALENDAR

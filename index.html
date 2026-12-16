@@ -367,6 +367,35 @@ footer .footer-quote{font-family:'Cormorant Garamond',serif;font-style:italic;fo
 #opener.opening .opener-pre,#opener.opening .opener-names,#opener.opening .opener-sub,#opener.opening .opener-hint,#opener.opening .btn-ver{opacity:0}
 .env-wrap{margin-top:1.8rem}
 @media(max-width:600px){.opener-center{padding:0 1.2rem}.eco-side{width:16vw;opacity:.75}.opener-pre{letter-spacing:3px}.btn-ver{white-space:nowrap;padding:.8rem 1.6rem}}
+/* CUENTA REGRESIVA en una fila */
+@media(max-width:600px){
+  .cd-grid{flex-wrap:nowrap;gap:.5rem}
+  .cd-box{flex:1 1 0;min-width:0;padding:.85rem .2rem}
+  .cd-num{font-size:1.75rem}
+  .cd-label{font-size:10px;letter-spacing:1px}
+}
+
+/* AGENDAR */
+.btn-cal{display:inline-flex;align-items:center;gap:.6rem;margin-top:.4rem;padding:.9rem 1.8rem;min-height:48px;background:var(--sage);color:#fff;text-decoration:none;font-size:14px;font-weight:600;letter-spacing:2px;text-transform:uppercase;border-radius:2px;box-shadow:0 6px 18px rgba(107,122,106,.3);transition:background .3s,transform .2s}
+.btn-cal:hover{background:var(--sage2);transform:translateY(-1px)}
+.btn-cal svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* RSVP centrado */
+.rsvp-form .form-group{text-align:center}
+.rsvp-form .form-input{text-align:center}
+.counter-wrap{justify-content:center}
+#children-ages{align-items:center}
+.age-row{justify-content:center}
+#price-summary{text-align:left}
+
+/* PORTADA EN CELULAR: foto entera arriba, nombres abajo */
+@media(max-aspect-ratio:1/1){
+  #hero{background:#000 url('photos/foto3.png') center 56px/100% auto no-repeat;align-items:center;padding-top:calc(56px + 80vw)}
+  .hero-overlay{background:linear-gradient(to bottom,rgba(0,0,0,.25) 0,rgba(0,0,0,.3) calc(56px + 60vw),#000 calc(56px + 100vw))}
+  .hero-content{padding:0 1.5rem 2.5rem}
+}
+.age-input{width:84px}
+
 /* MÚSICA */
 #music-fab{display:none}
 #music-fab.ready{display:flex}
@@ -663,6 +692,10 @@ footer .footer-quote{font-family:'Cormorant Garamond',serif;font-style:italic;fo
         <div class="cd-box"><span class="cd-num" id="cd-m">-</span><span class="cd-label">Minutos</span></div>
         <div class="cd-box"><span class="cd-num" id="cd-s">-</span><span class="cd-label">Segundos</span></div>
       </div>
+      <a class="btn-cal" id="cal-link" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Casamiento%20de%20Gabriela%20%26%20Rodrigo&amp;dates=20270314T000000Z/20270314T080000Z&amp;location=Sal%C3%B3n%20CAE%20-%20Club%20Atl%C3%A9tico%20Empalme%2C%20Sargento%20Cabral%20350%2C%20Empalme%20Villa%20Constituci%C3%B3n&amp;details=Ceremonia%2021%3A00%20%C2%B7%20Recepci%C3%B3n%2021%3A30%20%C2%B7%20Cena%2022%3A00%20%C2%B7%20Fiesta%2023%3A00%0AInvitaci%C3%B3n%3A%20https%3A%2F%2Finvitacion-online.github.io%2Fboda-gabriela-rodrigo%2F">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 13.2c-.9-1.3-3-1-3 .7 0 1.5 3 3.3 3 3.3s3-1.8 3-3.3c0-1.7-2.1-2-3-.7z"/></svg>
+        Agend&aacute; esta fecha
+      </a>
       <p class="section-quote" style="margin-top:1rem">&ldquo;Cada segundo que pasa nos acerca m&aacute;s al momento m&aacute;s esperado de nuestras vidas.&rdquo;</p>
     </div>
   </section>
@@ -870,14 +903,20 @@ function updateCountdown(){
   var d=Math.floor(diff/86400000);
   var h=Math.floor((diff%86400000)/3600000);
   var m=Math.floor((diff%3600000)/60000);
-  var s=Math.floor((diff%60000)/1000);
   document.getElementById('cd-d').textContent=d;
   document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
   document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
-  document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+  document.getElementById('cd-s').textContent=String(Math.floor((diff%60000)/1000)).padStart(2,'0');
 }
 updateCountdown();
 setInterval(updateCountdown,1000);
+
+/* ===== AGENDAR: Apple usa el archivo .ics, el resto Google Calendar ===== */
+(function(){
+  var ua=navigator.userAgent;
+  var apple=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&!/Chrome|Firefox/.test(ua))||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(apple){var c=document.getElementById('cal-link');c.href='evento.ics';c.removeAttribute('target');}
+})();
 
 /* ===== RSVP ===== */
 var adults=1, kids=0;
