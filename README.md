@@ -2,4 +2,4 @@
 
 Invitación digital de boda.
 
-Ver en: https://facuher99-source.github.io/boda-gabriela-rodrigo/
+Ver en: https://invitacion-online.github.io/boda-gabriela-rodrigo/
