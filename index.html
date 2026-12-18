@@ -391,6 +391,18 @@ footer .footer-quote{font-family:'Cormorant Garamond',serif;font-style:italic;fo
 #children-ages{align-items:center}
 .age-row{justify-content:center}
 #price-summary{text-align:left}
+.price-miss{color:#a0522d;font-weight:600}
+.prices,.pay-box{background:var(--white);border:1px solid var(--cream3);padding:1.3rem 1.3rem 1.1rem;margin:0 0 1.6rem;text-align:left}
+.pay-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--dark);text-align:center;margin-bottom:.8rem}
+.pr{display:flex;justify-content:space-between;gap:1rem;font-size:15px;padding:.5rem 0;border-bottom:1px solid var(--cream3)}
+.pr:last-child{border-bottom:none}
+.pr b{color:var(--sage2);font-weight:600;white-space:nowrap}
+.pay-box{text-align:center;border-color:var(--sage3);margin-top:-.2rem}
+.pay-label{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pay-alias{font-family:'Playfair Display',serif;font-size:24px;color:var(--dark);margin:.2rem 0 .9rem;overflow-wrap:anywhere;user-select:all}
+.btn-copy{border:1px solid var(--sage);background:transparent;color:var(--sage2);font:600 13px 'Raleway',sans-serif;letter-spacing:2px;text-transform:uppercase;padding:.8rem 1.6rem;min-height:44px;cursor:pointer;transition:background .3s,color .3s}
+.btn-copy:hover,.btn-copy.ok{background:var(--sage);color:#fff}
+.pay-note{font-size:14px;color:var(--muted);margin-top:.9rem}
 
 /* PORTADA EN CELULAR: foto entera arriba, nombres abajo */
 @media(max-aspect-ratio:1/1){
@@ -789,6 +801,13 @@ footer .footer-quote{font-family:'Cormorant Garamond',serif;font-style:italic;fo
       <div class="orn"><div class="orn-line"></div><div class="orn-diamond"></div><div class="orn-line"></div></div>
       <p class="section-quote">&ldquo;Tu presencia iluminar&aacute; nuestra celebraci&oacute;n. Te esperamos con los brazos abiertos.&rdquo;</p>
       <div class="rsvp-form">
+        <div class="prices">
+          <p class="pay-title">Valor de la tarjeta</p>
+          <div class="pr"><span>Adultos</span><b>$60.000</b></div>
+          <div class="pr"><span>Ni&ntilde;os de 3 a 10 a&ntilde;os</span><b>$29.000</b></div>
+          <div class="pr"><span>Menores de 3 a&ntilde;os</span><b>Sin cargo</b></div>
+          <div class="pr"><span>Desde 11 a&ntilde;os</span><b>Valor adulto</b></div>
+        </div>
         <div class="form-group">
           <label class="form-label">Tu nombre completo</label>
           <input type="text" class="form-input" id="inp-name" placeholder="Nombre y apellido">
@@ -812,7 +831,14 @@ footer .footer-quote{font-family:'Cormorant Garamond',serif;font-style:italic;fo
         </div>
         <div id="price-summary">
           <div id="price-rows"></div>
-          <div class="price-total"><span>Total</span><span id="price-total-val">Por confirmar</span></div>
+          <div class="price-total"><span>Total</span><span id="price-total-val">-</span></div>
+        </div>
+        <div class="pay-box">
+          <p class="pay-title">Abon&aacute; tu tarjeta por transferencia</p>
+          <p class="pay-label">Alias</p>
+          <p class="pay-alias" id="pay-alias">Gabriela.villagra87</p>
+          <button class="btn-copy" type="button" id="btn-copy">Copiar alias</button>
+          <p class="pay-note">Despu&eacute;s confirm&aacute; tu asistencia con el bot&oacute;n de abajo.</p>
         </div>
         <button class="btn-wa" onclick="sendWA()">Confirmar por WhatsApp</button>
         <a id="wa-link" target="_blank" rel="noopener noreferrer"></a>
@@ -926,13 +952,13 @@ setInterval(updateCountdown,1000);
 var adults=1, kids=0;
 var kidAges=[];
 
-/* PRECIOS: definir cuando el usuario los confirme */
+/* PRECIOS de la tarjeta */
 var PRICE={
-  adult: null,     /* ej: 15000 */
+  adult: 60000,
   kids:[
-    {max:2,  price:0   },   /* 0-2 años: gratis */
-    {max:9,  price:null},   /* 3-9 años */
-    {max:99, price:null}    /* 10+ años */
+    {max:2,  price:0    },   /* menores de 3: sin cargo */
+    {max:10, price:29000},   /* 3 a 10 años */
+    {max:99, price:60000}    /* 11 o más: valor adulto */
   ]
 };
 
@@ -956,9 +982,11 @@ function renderKidAges(){
     (function(idx){
       var row=document.createElement('div');
       row.className='age-row';
-      row.innerHTML='<span>Niño '+(idx+1)+':</span><input type="number" class="age-input" min="0" max="17" placeholder="Edad" value="'+(kidAges[idx]||'')+'">';
+      var has=kidAges[idx]!=null;
+      row.innerHTML='<span>Niño '+(idx+1)+':</span><input type="number" inputmode="numeric" class="age-input" min="0" max="17" placeholder="Edad" value="'+(has?kidAges[idx]:'')+'">';
       row.querySelector('input').addEventListener('input',function(){
-        kidAges[idx]=parseInt(this.value)||0;
+        var v=parseInt(this.value,10);
+        kidAges[idx]=isNaN(v)?null:Math.max(0,v);
         calcPrice();
       });
       container.appendChild(row);
@@ -982,24 +1010,38 @@ function calcPrice(){
   if(adults===0&&kids===0){ps.classList.remove('show');return;}
   ps.classList.add('show');
   var html='';
-  var total=0, hasNull=false;
+  var total=0, missing=false;
   if(adults>0){
-    var ap=PRICE.adult;
-    if(ap===null) hasNull=true; else total+=ap*adults;
-    html+='<div class="price-row"><span>Adultos &times;'+adults+'</span><span>'+(ap===null?'Por confirmar':'$'+((ap*adults)).toLocaleString('es-AR'))+'</span></div>';
+    total+=PRICE.adult*adults;
+    html+='<div class="price-row"><span>Adultos &times; '+adults+'</span><span>'+fmt(PRICE.adult*adults)+'</span></div>';
   }
   for(var i=0;i<kids;i++){
-    var age=kidAges[i]||0;
+    var age=kidAges[i];
+    if(age==null){
+      missing=true;
+      html+='<div class="price-row"><span>Niño '+(i+1)+'</span><span class="price-miss">Falta la edad</span></div>';
+      continue;
+    }
     var kp=getKidPrice(age);
-    var label='Niño '+(i+1)+' ('+age+' años)';
-    if(kp===null) hasNull=true;
-    else total+=kp;
-    if(kp===0) html+='<div class="price-row"><span>'+label+'</span><span>Gratis</span></div>';
-    else html+='<div class="price-row"><span>'+label+'</span><span>'+(kp===null?'Por confirmar':'$'+kp.toLocaleString('es-AR'))+'</span></div>';
+    total+=kp;
+    html+='<div class="price-row"><span>Niño '+(i+1)+' ('+age+(age===1?' año':' años')+')</span><span>'+(kp===0?'Sin cargo':fmt(kp))+'</span></div>';
   }
   pr.innerHTML=html;
-  pt.textContent=hasNull?'Por confirmar':'$'+total.toLocaleString('es-AR')+' ARS';
+  pt.textContent=missing?'Completá las edades':fmt(total);
 }
+calcPrice();
+
+document.getElementById('btn-copy').addEventListener('click',function(){
+  var btn=this, alias=document.getElementById('pay-alias').textContent;
+  function done(){btn.textContent='¡Copiado!';btn.classList.add('ok');setTimeout(function(){btn.textContent='Copiar alias';btn.classList.remove('ok')},2000)}
+  function fallback(){
+    var r=document.createRange();r.selectNodeContents(document.getElementById('pay-alias'));
+    var s=getSelection();s.removeAllRanges();s.addRange(r);
+    try{document.execCommand('copy');done()}catch(e){}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(alias).then(done,fallback);
+  else fallback();
+});
 
 function sendWA(){
   var name=document.getElementById('inp-name').value.trim()||'(sin nombre)';
@@ -1010,11 +1052,11 @@ function sendWA(){
   if(kids>0){
     msg+='\n   Edades: ';
     var ages=[];
-    for(var i=0;i<kids;i++) ages.push((kidAges[i]||'?')+' años');
+    for(var i=0;i<kids;i++) ages.push(kidAges[i]==null?'(sin edad)':kidAges[i]+(kidAges[i]===1?' año':' años'));
     msg+=ages.join(', ');
   }
   var total=document.getElementById('price-total-val').textContent;
-  msg+='\n💰 Total estimado: '+total;
+  msg+='\n💰 Total de tarjetas: '+total;
   msg+='\n\n¡Muchas gracias! 🌿';
   var link=document.getElementById('wa-link');
   link.href='https://wa.me/5493400419886?text='+encodeURIComponent(msg);
